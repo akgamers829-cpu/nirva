@@ -7,8 +7,12 @@ channel = "stable-25_05"
 localPort = 5173
 externalPort = 5173
 
+[[ports]]
+localPort = 5174
+externalPort = 80
+
 [workflows]
-runButton = "Dev Server"
+runButton = "Full Stack Dev"
 
 [[workflows.workflow]]
 name = "Dev Server"
@@ -18,3 +22,16 @@ mode = "sequential"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd project && npm run dev"
+
+[[workflows.workflow]]
+name = "Full Stack Dev"
+author = 36682044
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd project && npm run dev"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd project/backend && node index.js"
