@@ -43,8 +43,30 @@ const Login = () => {
     setError("");
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      if (result.user.email) {
-        await handleSuccessfulLogin(result.user.email);
+
+      // Fetch user role from database
+      const response = await fetch(`/api/user/${result.user.email}`);
+      if (response.ok) {
+        const userData = await response.json();
+        localStorage.setItem('userRole', userData.role);
+        const redirectPath = getRoleRedirectPath(userData.role);
+
+        setShowSuccess(true);
+        setTimeout(() => {
+          setShowSuccess(false);
+          navigate(redirectPath);
+        }, 2000);
+      } else {
+        // Fallback to email-based role detection for new Google users
+        const userRole = await fetchUserRole(result.user.email || ""); // Using fetchUserRole for consistency
+        localStorage.setItem('userRole', userRole);
+        const redirectPath = getRoleRedirectPath(userRole);
+
+        setShowSuccess(true);
+        setTimeout(() => {
+          setShowSuccess(false);
+          navigate(redirectPath);
+        }, 2000);
       }
     } catch (error) {
       setError("Google sign-in failed");
@@ -57,13 +79,35 @@ const Login = () => {
     alert("Apple sign-in is not yet implemented.");
   };
 
-  const handleEmailAuth = async (e: React.FormEvent) => {
+  const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      await handleSuccessfulLogin(email);
+
+      // Fetch user role from database
+      const response = await fetch(`/api/user/${email}`);
+      if (response.ok) {
+        const userData = await response.json();
+        localStorage.setItem('userRole', userData.role);
+        const redirectPath = getRoleRedirectPath(userData.role);
+
+        setShowSuccess(true);
+        setTimeout(() => {
+          setShowSuccess(false);
+          navigate(redirectPath);
+        }, 2000);
+      } else {
+        // Fallback to default role if user not found in database
+        localStorage.setItem('userRole', 'user');
+        const redirectPath = getRoleRedirectPath('user');
+        setShowSuccess(true);
+        setTimeout(() => {
+          setShowSuccess(false);
+          navigate(redirectPath);
+        }, 2000);
+      }
     } catch (err: any) {
       setError("Incorrect email or password. Please try again.");
     } finally {
@@ -80,7 +124,7 @@ const Login = () => {
       )}
       <div className="bg-white/80 p-16 sm:p-20 rounded-3xl shadow-2xl flex flex-col items-center w-full max-w-lg">
         <h2 className="text-3xl font-bold mb-8">Sign in to Nirvaha</h2>
-        <form onSubmit={handleEmailAuth} className="w-full flex flex-col gap-5 mb-8">
+        <form onSubmit={handleEmailSignIn} className="w-full flex flex-col gap-5 mb-8">
           <input
             type="email"
             placeholder="Email"
