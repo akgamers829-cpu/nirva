@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -35,7 +34,7 @@ const App = () => (
           <Switch>
             <Route path="/" component={Index} />
             <Route path="/login" component={Login} />
-            
+
             {/* Dashboard Routes with Layout */}
             <Route path="/dashboard/doctor">
               {() => (
@@ -97,7 +96,7 @@ const App = () => (
                 </DashboardLayout>
               )}
             </Route>
-            
+
             {/* Default dashboard redirect based on role */}
             <Route path="/dashboard/">
               {() => {
@@ -115,7 +114,7 @@ const App = () => (
                 );
               }}
             </Route>
-            
+
             {/* Catch-all route */}
             <Route component={NotFound} />
           </Switch>

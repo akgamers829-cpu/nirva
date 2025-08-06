@@ -15,7 +15,7 @@ const Login = () => {
 
   const fetchUserRole = async (userEmail: string): Promise<UserRole> => {
     try {
-      const response = await fetch(`http://localhost:3001/api/user/${userEmail}`);
+      const response = await fetch(`/api/user/${userEmail}`);
       if (response.ok) {
         const userData = await response.json();
         return userData.role;

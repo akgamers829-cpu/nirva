@@ -288,7 +288,8 @@ const Profile = () => {
                         type="text"
                         className={inputClass + ' mt-2'}
                         placeholder="Other..."
-                        value={occupationOther}
+                        value={occupation === "Other" ? "" : occupation}
+                        onChange={e => setOccupation(e.target.value)}={occupationOther}
                         onChange={e => setOccupationOther(e.target.value)}
                       />
                     )}
