@@ -11,6 +11,7 @@ export default defineConfig({
     hmr: {
       clientPort: 443,
     },
+    allowedHosts: 'all',
   },
   optimizeDeps: {
     exclude: ['lucide-react'],
