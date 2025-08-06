@@ -3,21 +3,26 @@ import { auth, googleProvider } from "../firebase";
 import { signInWithPopup, signInWithEmailAndPassword } from "firebase/auth";
 import { FaApple } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { getUserRole, getRoleRedirectPath, UserRole } from "../utils/roleUtils";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [selectedRole, setSelectedRole] = useState<UserRole>('user');
   const [error, setError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
   const navigate = useNavigate();
 
   const handleGoogleSignIn = async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      const userRole = getUserRole(result.user.email || "");
+      const redirectPath = getRoleRedirectPath(userRole);
+      
       setShowSuccess(true);
       setTimeout(() => {
         setShowSuccess(false);
-        navigate("/");
+        navigate(redirectPath);
       }, 2000);
     } catch (error) {
       setError("Google sign-in failed");
@@ -34,10 +39,13 @@ const Login = () => {
     setError("");
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      localStorage.setItem('userRole', selectedRole);
+      const redirectPath = getRoleRedirectPath(selectedRole);
+      
       setShowSuccess(true);
       setTimeout(() => {
         setShowSuccess(false);
-        navigate("/");
+        navigate(redirectPath);
       }, 2000);
     } catch (err: any) {
       setError("Incorrect email or password. Please try again.");
@@ -70,6 +78,16 @@ const Login = () => {
             onChange={e => setPassword(e.target.value)}
             required
           />
+          <select
+            value={selectedRole}
+            onChange={e => setSelectedRole(e.target.value as UserRole)}
+            className="rounded-full border-2 border-teal-200 p-4 bg-white/90 focus:outline-none focus:ring-2 focus:ring-teal-400 transition text-gray-800 text-lg"
+            required
+          >
+            <option value="user">User/Patient</option>
+            <option value="doctor">Doctor</option>
+            <option value="hr">HR Administrator</option>
+          </select>
           {error && <div className="text-red-500 text-base text-center">{error}</div>}
           <button
             type="submit"

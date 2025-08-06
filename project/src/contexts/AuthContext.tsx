@@ -26,9 +26,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser?.email) {
-        setUserRole(getUserRole(firebaseUser.email));
+        // You can store the selected role in localStorage or user profile
+        const storedRole = localStorage.getItem('userRole') as UserRole;
+        setUserRole(storedRole || getUserRole(firebaseUser.email));
       } else {
         setUserRole('user');
+        localStorage.removeItem('userRole');
       }
       setLoading(false);
     });

@@ -19,3 +19,7 @@ export const getRoleRedirectPath = (role: UserRole): string => {
       return '/';
   }
 };
+
+export const isValidRole = (role: string): role is UserRole => {
+  return ['user', 'doctor', 'hr'].includes(role);
+};
