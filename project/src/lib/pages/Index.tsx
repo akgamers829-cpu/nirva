@@ -64,17 +64,17 @@ const Index = () => {
               Nirvaha
             </h1>
           </div>
-          
+
           <h2 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
             Mental Wellness
             <span className="block text-primary">Dashboard Platform</span>
           </h2>
-          
+
           <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
             Empowering healthcare professionals and HR teams with sophisticated analytics, 
             real-time insights, and comprehensive wellness management tools for measurable mental health outcomes.
           </p>
-          
+
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
             <Button 
               size="lg" 
@@ -188,7 +188,7 @@ const Index = () => {
               <p className="text-muted-foreground">HIPAA compliant with advanced data protection</p>
             </div>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
             <div className="text-center">
               <div className="w-16 h-16 bg-metric-excellent/10 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -227,7 +227,7 @@ const Index = () => {
           <Button 
             size="lg" 
             className="bg-wellness-gradient hover:opacity-90 transition-smooth text-lg px-8 py-6"
-            onClick={() => navigate("/login")}
+            onClick={() => navigate('/login')}
           >
             Start Your Journey
             <ArrowRight className="ml-2 h-5 w-5" />

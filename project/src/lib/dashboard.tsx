@@ -98,20 +98,23 @@ const App = () => (
             </Route>
 
             {/* Default dashboard redirect based on role */}
-            <Route path="/dashboard/">
+            <Route path="/dashboard">
               {() => {
                 const userRole = localStorage.getItem('userRole') as 'user' | 'doctor' | 'hr';
-                return (
-                  <DashboardLayout>
-                    {userRole === 'doctor' ? (
+                if (userRole === 'doctor') {
+                  window.location.href = '/dashboard/doctor';
+                  return null;
+                } else if (userRole === 'hr') {
+                  window.location.href = '/dashboard/hr';
+                  return null;
+                } else {
+                  // Default fallback for users
+                  return (
+                    <DashboardLayout>
                       <DoctorDashboard />
-                    ) : userRole === 'hr' ? (
-                      <HRDashboard />
-                    ) : (
-                      <DoctorDashboard />
-                    )}
-                  </DashboardLayout>
-                );
+                    </DashboardLayout>
+                  );
+                }
               }}
             </Route>
 

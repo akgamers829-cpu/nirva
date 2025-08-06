@@ -20,12 +20,12 @@ const Login = () => {
   const handleLogin = async (role: 'doctor' | 'hr' | 'user') => {
     setLoading(true);
     setError("");
-    
+
     try {
       // For demo purposes, using predefined credentials
       // In production, you'd validate against a proper user database
       let credentials;
-      
+
       if (role === 'doctor') {
         credentials = { email: "doctor@nirvaha.com", password: "doctor123" };
       } else if (role === 'hr') {
@@ -35,7 +35,7 @@ const Login = () => {
       }
 
       await signInWithEmailAndPassword(auth, credentials.email, credentials.password);
-      
+
       // Redirect based on role
       if (role === 'doctor') {
         navigate("/dashboard/doctor");
@@ -104,7 +104,7 @@ const Login = () => {
                   HR Professional
                 </TabsTrigger>
               </TabsList>
-              
+
               <TabsContent value="user" className="space-y-4 mt-6">
                 <div className="space-y-2">
                   <Label htmlFor="user-email">Email</Label>
@@ -133,7 +133,7 @@ const Login = () => {
                   {loading ? "Signing in..." : "Sign in as User"}
                 </Button>
               </TabsContent>
-              
+
               <TabsContent value="doctor" className="space-y-4 mt-6">
                 <div className="space-y-2">
                   <Label htmlFor="doctor-email">Email</Label>
@@ -162,7 +162,7 @@ const Login = () => {
                   {loading ? "Signing in..." : "Sign in as Doctor"}
                 </Button>
               </TabsContent>
-              
+
               <TabsContent value="hr" className="space-y-4 mt-6">
                 <div className="space-y-2">
                   <Label htmlFor="hr-email">Email</Label>
@@ -192,7 +192,7 @@ const Login = () => {
                 </Button>
               </TabsContent>
             </Tabs>
-            
+
             <div className="mt-6 text-center text-sm text-muted-foreground">
               Don't have an account? Contact your administrator
             </div>

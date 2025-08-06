@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { auth, googleProvider } from "../firebase";
 import { signInWithPopup, signInWithEmailAndPassword } from "firebase/auth";
 import { FaApple } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "wouter";
 import { getRoleRedirectPath, UserRole } from "../utils/roleUtils";
 
 const Login = () => {
@@ -11,7 +11,7 @@ const Login = () => {
   const [error, setError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const [, navigate] = useLocation();
 
   const fetchUserRole = async (userEmail: string): Promise<UserRole> => {
     try {
