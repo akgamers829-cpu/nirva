@@ -26,7 +26,7 @@ import Profile from './components/Profile';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
-export default function App() {
+function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -86,7 +86,7 @@ export default function App() {
   }, [showSplash]);
 
   return (
-    <AuthProvider>
+    <>
       <Header onNirvahaClick={handleNirvahaClick} />
       <div className="min-h-screen">
         <SplashCursor />
@@ -137,6 +137,14 @@ export default function App() {
         </main>
         {location.pathname !== '/login' && location.pathname !== '/register' && <Footer />}
       </div>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
     </AuthProvider>
   );
 }
