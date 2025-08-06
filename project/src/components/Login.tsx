@@ -16,14 +16,43 @@ const Login = () => {
   const handleGoogleSignIn = async () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      const userRole = getUserRole(result.user.email || "");
-      const redirectPath = getRoleRedirectPath(userRole);
       
-      setShowSuccess(true);
-      setTimeout(() => {
-        setShowSuccess(false);
-        navigate(redirectPath);
-      }, 2000);
+      // Try to fetch user role from database
+      try {
+        const response = await fetch(`/api/user/${result.user.email}`);
+        if (response.ok) {
+          const userData = await response.json();
+          localStorage.setItem('userRole', userData.role);
+          const redirectPath = getRoleRedirectPath(userData.role);
+          
+          setShowSuccess(true);
+          setTimeout(() => {
+            setShowSuccess(false);
+            navigate(redirectPath);
+          }, 2000);
+        } else {
+          // Fallback to email-based role detection
+          const userRole = getUserRole(result.user.email || "");
+          const redirectPath = getRoleRedirectPath(userRole);
+          
+          setShowSuccess(true);
+          setTimeout(() => {
+            setShowSuccess(false);
+            navigate(redirectPath);
+          }, 2000);
+        }
+      } catch (fetchError) {
+        console.error('Error fetching user role:', fetchError);
+        // Fallback to email-based role detection
+        const userRole = getUserRole(result.user.email || "");
+        const redirectPath = getRoleRedirectPath(userRole);
+        
+        setShowSuccess(true);
+        setTimeout(() => {
+          setShowSuccess(false);
+          navigate(redirectPath);
+        }, 2000);
+      }
     } catch (error) {
       setError("Google sign-in failed");
     }
@@ -39,14 +68,43 @@ const Login = () => {
     setError("");
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      localStorage.setItem('userRole', selectedRole);
-      const redirectPath = getRoleRedirectPath(selectedRole);
       
-      setShowSuccess(true);
-      setTimeout(() => {
-        setShowSuccess(false);
-        navigate(redirectPath);
-      }, 2000);
+      // Try to fetch user role from database
+      try {
+        const response = await fetch(`/api/user/${email}`);
+        if (response.ok) {
+          const userData = await response.json();
+          localStorage.setItem('userRole', userData.role);
+          const redirectPath = getRoleRedirectPath(userData.role);
+          
+          setShowSuccess(true);
+          setTimeout(() => {
+            setShowSuccess(false);
+            navigate(redirectPath);
+          }, 2000);
+        } else {
+          // Use selected role as fallback
+          localStorage.setItem('userRole', selectedRole);
+          const redirectPath = getRoleRedirectPath(selectedRole);
+          
+          setShowSuccess(true);
+          setTimeout(() => {
+            setShowSuccess(false);
+            navigate(redirectPath);
+          }, 2000);
+        }
+      } catch (fetchError) {
+        console.error('Error fetching user role:', fetchError);
+        // Use selected role as fallback
+        localStorage.setItem('userRole', selectedRole);
+        const redirectPath = getRoleRedirectPath(selectedRole);
+        
+        setShowSuccess(true);
+        setTimeout(() => {
+          setShowSuccess(false);
+          navigate(redirectPath);
+        }, 2000);
+      }
     } catch (err: any) {
       setError("Incorrect email or password. Please try again.");
     }

@@ -20,9 +20,11 @@ mongoose.connect(process.env.MONGO_URI, {
 
 const roomRoutes = require('./routes/roomRoutes');
 const messageRoutes = require('./routes/messageRoutes');
+const userRoutes = require('./routes/userRoutes');
 
-app.use('/api/rooms', roomRoutes);
-app.use('/api/rooms', messageRoutes);
+app.use('/api', roomRoutes);
+app.use('/api', messageRoutes);
+app.use('/api', userRoutes);
 
 app.get('/', (req, res) => {
   res.send('Backend is running');
@@ -30,4 +32,4 @@ app.get('/', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
-}); 
+});

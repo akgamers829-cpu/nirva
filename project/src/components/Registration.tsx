@@ -24,12 +24,14 @@ const Registration = () => {
     // Get selected session data from localStorage
     const sessionData = localStorage.getItem('selectedSessionData');
     const parsedData = sessionData ? JSON.parse(sessionData) : {};
+    const userRole = localStorage.getItem('userRole') || 'user';
     
     return {
       name: '',
       email: '',
       mobile: '',
       dateOfBirth: '',
+      role: userRole,
       therapyType: '',
       sessionMode: parsedData.mode || '',
       selectedProvider: parsedData.doctorName || parsedData.companionName || '',
@@ -50,15 +52,34 @@ const Registration = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Clear the session data from localStorage after successful submission
-    localStorage.removeItem('selectedSessionData');
-    setSubmitted(true);
+    
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(form),
+      });
+
+      if (response.ok) {
+        // Clear the session data from localStorage after successful submission
+        localStorage.removeItem('selectedSessionData');
+        setSubmitted(true);
+      } else {
+        const errorData = await response.json();
+        alert(`Registration failed: ${errorData.error}`);
+      }
+    } catch (error) {
+      console.error('Registration error:', error);
+      alert('Registration failed. Please try again.');
+    }
   };
 
   const isFormValid = () => {
-    return form.name && form.email && form.mobile && form.therapyType && form.concerns;
+    return form.name && form.email && form.mobile && form.role && form.therapyType && form.concerns;
   };
 
   if (submitted) {
@@ -170,6 +191,22 @@ const Registration = () => {
                   onChange={handleChange}
                   className="w-full rounded-xl border border-gray-300 p-3 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400 transition"
                 />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Role *
+                </label>
+                <select
+                  name="role"
+                  value={form.role}
+                  onChange={handleChange}
+                  required
+                  className="w-full rounded-xl border border-gray-300 p-3 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400 transition"
+                >
+                  <option value="user">User/Patient</option>
+                  <option value="doctor">Doctor</option>
+                  <option value="hr">HR Administrator</option>
+                </select>
               </div>
             </div>
           </div>
