@@ -11,7 +11,7 @@ export default defineConfig({
     hmr: {
       clientPort: 443,
     },
-    allowedHosts: 'all',
+    allowedHosts: '79d4aaf4-5c73-4767-8878-f32a0b8c9651-00-1rwoxomlnp7dh.pike.replit.dev',
     headers: {
       'Access-Control-Allow-Origin': '*',
     },
