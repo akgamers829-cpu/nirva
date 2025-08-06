@@ -12,6 +12,9 @@ export default defineConfig({
       clientPort: 443,
     },
     allowedHosts: 'all',
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+    },
   },
   optimizeDeps: {
     exclude: ['lucide-react'],
