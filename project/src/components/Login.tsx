@@ -3,110 +3,71 @@ import { auth, googleProvider } from "../firebase";
 import { signInWithPopup, signInWithEmailAndPassword } from "firebase/auth";
 import { FaApple } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import { getUserRole, getRoleRedirectPath, UserRole } from "../utils/roleUtils";
+import { getRoleRedirectPath, UserRole } from "../utils/roleUtils";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [selectedRole, setSelectedRole] = useState<UserRole>('user');
   const [error, setError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const fetchUserRole = async (userEmail: string): Promise<UserRole> => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/user/${userEmail}`);
+      if (response.ok) {
+        const userData = await response.json();
+        return userData.role;
+      }
+    } catch (error) {
+      console.error('Error fetching user role:', error);
+    }
+    return 'user'; // Default fallback
+  };
+
+  const handleSuccessfulLogin = async (userEmail: string) => {
+    const userRole = await fetchUserRole(userEmail);
+    localStorage.setItem('userRole', userRole);
+    const redirectPath = getRoleRedirectPath(userRole);
+
+    setShowSuccess(true);
+    setTimeout(() => {
+      setShowSuccess(false);
+      navigate(redirectPath);
+    }, 2000);
+  };
+
   const handleGoogleSignIn = async () => {
+    setLoading(true);
+    setError("");
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      
-      // Try to fetch user role from database
-      try {
-        const response = await fetch(`/api/user/${result.user.email}`);
-        if (response.ok) {
-          const userData = await response.json();
-          localStorage.setItem('userRole', userData.role);
-          const redirectPath = getRoleRedirectPath(userData.role);
-          
-          setShowSuccess(true);
-          setTimeout(() => {
-            setShowSuccess(false);
-            navigate(redirectPath);
-          }, 2000);
-        } else {
-          // Fallback to email-based role detection
-          const userRole = getUserRole(result.user.email || "");
-          const redirectPath = getRoleRedirectPath(userRole);
-          
-          setShowSuccess(true);
-          setTimeout(() => {
-            setShowSuccess(false);
-            navigate(redirectPath);
-          }, 2000);
-        }
-      } catch (fetchError) {
-        console.error('Error fetching user role:', fetchError);
-        // Fallback to email-based role detection
-        const userRole = getUserRole(result.user.email || "");
-        const redirectPath = getRoleRedirectPath(userRole);
-        
-        setShowSuccess(true);
-        setTimeout(() => {
-          setShowSuccess(false);
-          navigate(redirectPath);
-        }, 2000);
+      if (result.user.email) {
+        await handleSuccessfulLogin(result.user.email);
       }
     } catch (error) {
       setError("Google sign-in failed");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Placeholder for Apple sign-in
   const handleAppleSignIn = async () => {
     alert("Apple sign-in is not yet implemented.");
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
     setError("");
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      
-      // Try to fetch user role from database
-      try {
-        const response = await fetch(`/api/user/${email}`);
-        if (response.ok) {
-          const userData = await response.json();
-          localStorage.setItem('userRole', userData.role);
-          const redirectPath = getRoleRedirectPath(userData.role);
-          
-          setShowSuccess(true);
-          setTimeout(() => {
-            setShowSuccess(false);
-            navigate(redirectPath);
-          }, 2000);
-        } else {
-          // Use selected role as fallback
-          localStorage.setItem('userRole', selectedRole);
-          const redirectPath = getRoleRedirectPath(selectedRole);
-          
-          setShowSuccess(true);
-          setTimeout(() => {
-            setShowSuccess(false);
-            navigate(redirectPath);
-          }, 2000);
-        }
-      } catch (fetchError) {
-        console.error('Error fetching user role:', fetchError);
-        // Use selected role as fallback
-        localStorage.setItem('userRole', selectedRole);
-        const redirectPath = getRoleRedirectPath(selectedRole);
-        
-        setShowSuccess(true);
-        setTimeout(() => {
-          setShowSuccess(false);
-          navigate(redirectPath);
-        }, 2000);
-      }
+      await handleSuccessfulLogin(email);
     } catch (err: any) {
       setError("Incorrect email or password. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -127,6 +88,7 @@ const Login = () => {
             value={email}
             onChange={e => setEmail(e.target.value)}
             required
+            disabled={loading}
           />
           <input
             type="password"
@@ -135,34 +97,28 @@ const Login = () => {
             value={password}
             onChange={e => setPassword(e.target.value)}
             required
+            disabled={loading}
           />
-          <select
-            value={selectedRole}
-            onChange={e => setSelectedRole(e.target.value as UserRole)}
-            className="rounded-full border-2 border-teal-200 p-4 bg-white/90 focus:outline-none focus:ring-2 focus:ring-teal-400 transition text-gray-800 text-lg"
-            required
-          >
-            <option value="user">User/Patient</option>
-            <option value="doctor">Doctor</option>
-            <option value="hr">HR Administrator</option>
-          </select>
           {error && <div className="text-red-500 text-base text-center">{error}</div>}
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-teal-500 to-purple-500 text-white rounded-full py-4 px-8 font-semibold shadow hover:from-teal-600 hover:to-purple-600 transition text-xl"
+            className="w-full bg-gradient-to-r from-teal-500 to-purple-500 text-white rounded-full py-4 px-8 font-semibold shadow hover:from-teal-600 hover:to-purple-600 transition text-xl disabled:opacity-50"
+            disabled={loading}
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
         <button
           onClick={handleGoogleSignIn}
-          className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-teal-500 to-purple-500 text-white px-8 py-3 rounded-full font-medium shadow hover:from-teal-600 hover:to-purple-600 transition mb-3 text-lg"
+          className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-teal-500 to-purple-500 text-white px-8 py-3 rounded-full font-medium shadow hover:from-teal-600 hover:to-purple-600 transition mb-3 text-lg disabled:opacity-50"
+          disabled={loading}
         >
-          Sign in with Google
+          {loading ? "Signing In..." : "Sign in with Google"}
         </button>
         <button
           onClick={handleAppleSignIn}
-          className="w-full flex items-center justify-center gap-3 bg-black text-white px-8 py-3 rounded-full font-medium shadow hover:bg-gray-900 transition mb-4 text-lg"
+          className="w-full flex items-center justify-center gap-3 bg-black text-white px-8 py-3 rounded-full font-medium shadow hover:bg-gray-900 transition mb-4 text-lg disabled:opacity-50"
+          disabled={loading}
         >
           <FaApple size={20} /> Sign in with Apple
         </button>
@@ -177,4 +133,4 @@ const Login = () => {
   );
 };
 
-export default Login; 
+export default Login;

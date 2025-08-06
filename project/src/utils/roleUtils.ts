@@ -3,8 +3,9 @@
 export type UserRole = 'user' | 'doctor' | 'hr';
 
 export const getUserRole = (email: string): UserRole => {
-  if (email.includes('doctor@')) return 'doctor';
-  if (email.includes('hr@')) return 'hr';
+  const emailLower = email.toLowerCase();
+  if (emailLower.includes('doctor') || emailLower.includes('dr.')) return 'doctor';
+  if (emailLower.includes('hr') || emailLower.includes('admin')) return 'hr';
   return 'user';
 };
 

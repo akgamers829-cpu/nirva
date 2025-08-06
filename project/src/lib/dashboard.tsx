@@ -21,8 +21,7 @@ import NotFound from "./pages/NotFound";
 
 // Layout
 import DashboardLayout from "./components/layout/DashboardLayout";
-
-
+import ProtectedRoute from "../components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -40,16 +39,20 @@ const App = () => (
             {/* Dashboard Routes with Layout */}
             <Route path="/dashboard/doctor">
               {() => (
-                <DashboardLayout>
-                  <DoctorDashboard />
-                </DashboardLayout>
+                <ProtectedRoute requiredRole="doctor">
+                  <DashboardLayout>
+                    <DoctorDashboard />
+                  </DashboardLayout>
+                </ProtectedRoute>
               )}
             </Route>
             <Route path="/dashboard/hr">
               {() => (
-                <DashboardLayout>
-                  <HRDashboard />
-                </DashboardLayout>
+                <ProtectedRoute requiredRole="hr">
+                  <DashboardLayout>
+                    <HRDashboard />
+                  </DashboardLayout>
+                </ProtectedRoute>
               )}
             </Route>
             <Route path="/dashboard/analytics">
@@ -95,13 +98,22 @@ const App = () => (
               )}
             </Route>
             
-            {/* Default dashboard redirect */}
+            {/* Default dashboard redirect based on role */}
             <Route path="/dashboard/">
-              {() => (
-                <DashboardLayout>
-                  <DoctorDashboard />
-                </DashboardLayout>
-              )}
+              {() => {
+                const userRole = localStorage.getItem('userRole') as 'user' | 'doctor' | 'hr';
+                return (
+                  <DashboardLayout>
+                    {userRole === 'doctor' ? (
+                      <DoctorDashboard />
+                    ) : userRole === 'hr' ? (
+                      <HRDashboard />
+                    ) : (
+                      <DoctorDashboard />
+                    )}
+                  </DashboardLayout>
+                );
+              }}
             </Route>
             
             {/* Catch-all route */}
